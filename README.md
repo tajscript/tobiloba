@@ -51,5 +51,14 @@ Each subscriber is stored once, as `subscriptions/{email}`, and added to the fir
 `RESEND_AUDIENCE_ID`). Newsletters are written and sent from Resend under Broadcasts, which handles unsubscribes.
 Ticking "yes" on the contact form also makes someone a subscriber.
 
+The site also sends two custom events to Resend, which start the automations set up under Automations:
+
+| Event | When | Payload |
+| --- | --- | --- |
+| `newsletter.subscribed` | A new subscriber signs up (from the footer or the contact form) | `source`: `newsletter` or `contact form` |
+| `enquiry.submitted` | The contact form is sent | `firstName`, `lastName`, `message`, `receiveNewsletters` (true/false) |
+
+Both are sent for the person's email address, so the automation emails them.
+
 To make another piece of text or image editable, add it to the page's type and defaults in `lib/types.ts`,
 list it in `lib/adminSchema.ts`, and render it on the page.

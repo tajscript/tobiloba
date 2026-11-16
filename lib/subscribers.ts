@@ -1,6 +1,6 @@
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { addToNewsletter, sendNotificationEmail } from '@/lib/emailServices';
+import { addToNewsletter, sendEvent, sendNotificationEmail } from '@/lib/emailServices';
 
 export function normalizeEmail(email: unknown) {
   const value = String(email ?? '').trim().toLowerCase();
@@ -26,7 +26,13 @@ export async function subscribe(email: string, source: 'newsletter' | 'contact f
     addToNewsletter(email),
   ]);
 
-  const emailed = saved !== 'existing' && notify ?(await sendNotificationEmail({ type: 'subscription', data: { email } })).success : false;
+  const isNew = saved !== 'existing';
+  const [emailed] = await Promise.all([
+    isNew && notify ? sendNotificationEmail({ type: 'subscription', data: { email } }).then((r) => r.success) : false,
+    // Starts Tobi's Resend automation (e.g. a welcome email). Only for new
+    // subscribers, so signing up twice doesn't send it twice.
+    isNew ? sendEvent('newsletter.subscribed', email, { source }) : false,
+  ]);
 
   return { alreadySubscribed: saved === 'existing', ok: saved !== 'failed' || inResend || emailed };
 }

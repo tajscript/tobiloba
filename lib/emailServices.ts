@@ -82,6 +82,34 @@ export const sendNotificationEmail = async ({ type, data }: EmailData) => {
   }
 };
 
+// Custom events start the automations Tobi builds in Resend (Automations),
+// e.g. a welcome email on 'newsletter.subscribed' or a reply on
+// 'enquiry.submitted'. The event name must match the automation's trigger.
+// The SDK version in use predates events, so this calls the API directly.
+export type ResendEvent = 'newsletter.subscribed' | 'enquiry.submitted';
+
+/** Sends a custom event to Resend for this email address. Returns false if Resend refused it. */
+export async function sendEvent(event: ResendEvent, email: string, payload: Record<string, unknown> = {}) {
+  try {
+    const response = await fetch('https://api.resend.com/events/send', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ event, email, payload }),
+    });
+    if (!response.ok) {
+      console.error(`Resend event error (${event}):`, response.status, await response.text());
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error(`Resend event error (${event}):`, error);
+    return false;
+  }
+}
+
 // Newsletter subscribers are also kept as contacts in a Resend audience so
 // newsletters can be sent from Resend (Broadcasts), which adds the unsubscribe
 // link. Uses RESEND_AUDIENCE_ID if set, otherwise the account's first audience.

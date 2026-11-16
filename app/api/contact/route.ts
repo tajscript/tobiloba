@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { sendNotificationEmail } from '@/lib/emailServices';
+import { sendEvent, sendNotificationEmail } from '@/lib/emailServices';
 import { normalizeEmail, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
@@ -40,6 +40,17 @@ export async function POST(request: NextRequest) {
 
     if (!saved && !emailed.success) {
       return NextResponse.json({ error: 'Failed to send message' }, { status: 500 });
+    }
+
+    // Starts Tobi's Resend automation for enquiries (e.g. a "thanks, I'll be in touch" reply).
+    const enquirerEmail = normalizeEmail(email);
+    if (enquirerEmail) {
+      await sendEvent('enquiry.submitted', enquirerEmail, {
+        firstName,
+        lastName,
+        message,
+        receiveNewsletters: receiveNewsletters === 'yes',
+      });
     }
 
     // Opting in on the contact form makes them a newsletter subscriber. The
