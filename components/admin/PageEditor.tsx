@@ -94,7 +94,19 @@ export default function PageEditor({ pageKey }: { pageKey: ContentKey }) {
                     />
                   ) : (
                     <Field key={field.name} label={field.label} hint={field.hint}>
-                      {field.type === "textarea" ? (
+                      {field.type === "select" ? (
+                        <select
+                          value={values[field.name] as string}
+                          onChange={(e) => update(field.name, e.target.value)}
+                          className={inputClass}
+                        >
+                          {field.options?.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : field.type === "textarea" ? (
                         <textarea
                           rows={field.rows ?? 4}
                           value={values[field.name] as string}

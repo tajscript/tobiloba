@@ -4,13 +4,21 @@ import { getContent } from '@/lib/content';
 import { socialLinks } from '@/lib/types';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const socials = socialLinks(await getContent("settings"));
+  const settings = await getContent("settings");
+  const socials = socialLinks(settings);
 
   return (
     <>
       <Header socials={socials} />
       {children}
-      <Footer socials={socials} />
+      <Footer
+        socials={socials}
+        signup={{
+          heading: settings.footerSignupHeading,
+          text: settings.footerSignupText,
+          buttonText: settings.footerSignupButton,
+        }}
+      />
     </>
   );
 }

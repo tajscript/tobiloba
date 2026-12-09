@@ -31,12 +31,25 @@ export interface AboutContent {
   metaDescription: string;
 }
 
+export type ImageFocus = "top" | "center" | "bottom";
+
 export interface NewsletterContent {
+  /** Heading at the top of /newsletter. The menu always says "Newsletter". */
+  heading: string;
   image: ImageValue;
+  /** Which part of the image stays in view when it is cropped to 16:9. */
+  imageFocus: ImageFocus;
   /** The letter. A blank line starts a new paragraph. */
   letter: string;
   /** e.g. "With love,\nTobi" – each line is shown on its own line. */
   signOff: string;
+  /** The sign-up under the letter. */
+  subscribeHeading: string;
+  /** Optional line under the sign-up heading. */
+  subscribeText: string;
+  firstNamePlaceholder: string;
+  emailPlaceholder: string;
+  buttonText: string;
   metaTitle: string;
   metaDescription: string;
 }
@@ -64,6 +77,10 @@ export interface SettingsContent {
   showTwitter: boolean;
   showTiktok: boolean;
   showEmail: boolean;
+  /** The newsletter sign-up at the bottom of every page (except /newsletter). */
+  footerSignupHeading: string;
+  footerSignupText: string;
+  footerSignupButton: string;
 }
 
 export interface ContentMap {
@@ -181,10 +198,17 @@ export const DEFAULT_CONTENT: ContentMap = {
     metaDescription: "",
   },
   newsletter: {
+    heading: "Studio Journal",
+    imageFocus: "center",
     image: { url: "/asset/artwork-1.png", alt: "Reverie, a painting by Tobi Adetimehin", width: 423, height: 435 },
     letter:
       "A painting can begin with something as ordinary as a passing encounter, a conversation, a book or something I noticed on my way home. I often find the journey from these little observations to a finished painting just as interesting as the painting itself.\n\nThrough my newsletter, I'd love to share more of that journey with you. I'll be writing about life in the studio, my painting process, ideas I'm exploring and the things I encounter that inspire me, both within and outside the world of art.\n\nYou'll also be among the first to hear about new paintings, available work and upcoming exhibitions.\n\nWhether you're a fellow artist, a collector or simply someone who appreciates art and enjoys a little curiosity, I'd love to have you along. And, of course, you're always welcome to write back.",
     signOff: "With love,\nTobi",
+    subscribeHeading: "Join the Studio Journal",
+    subscribeText: "",
+    firstNamePlaceholder: "First Name (optional)",
+    emailPlaceholder: "Email Address",
+    buttonText: "SIGN UP",
     metaTitle: "Newsletter",
     metaDescription: "Letters from Tobi's studio: her painting process, ideas she's exploring, and first news of new work and exhibitions.",
   },
@@ -207,6 +231,10 @@ export const DEFAULT_CONTENT: ContentMap = {
     showTwitter: true,
     showTiktok: true,
     showEmail: true,
+    footerSignupHeading: "SUBSCRIBE",
+    footerSignupText:
+      "Sign up with your email to get exclusive access to new artwork, sales, media content, upcoming shows and other updates.",
+    footerSignupButton: "SIGN UP",
   },
 };
 

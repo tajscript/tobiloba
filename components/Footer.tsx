@@ -5,7 +5,13 @@ import NewsletterForm from "@/components/NewsletterForm";
 import SocialLinks from "@/components/SocialLinks";
 import type { SocialLink } from "@/lib/types";
 
-export default function Footer({ socials }: { socials: SocialLink[] }) {
+interface FooterSignup {
+    heading: string;
+    text: string;
+    buttonText: string;
+}
+
+export default function Footer({ socials, signup }: { socials: SocialLink[]; signup: FooterSignup }) {
     // /newsletter has its own sign-up section, so the footer doesn't repeat it there.
     const showSignUp = usePathname() !== "/newsletter";
 
@@ -13,11 +19,10 @@ export default function Footer({ socials }: { socials: SocialLink[] }) {
         <footer className="bg-accent text-primary">
             {showSignUp && (
                 <div className="px-5 sm:px-10 flex items-center justify-center flex-col py-24 lg:px-20">
-                    <h3 className="text-2xl font-semibold mb-5">SUBSCRIBE</h3>
-                    <p className="text-center">Sign up with your email to get exclusive access to new artwork, <br className="hidden sm:block" />
-                        sales, media content, upcoming shows and other updates. </p>
+                    {signup.heading.trim() && <h3 className="text-2xl font-semibold mb-5">{signup.heading}</h3>}
+                    {signup.text.trim() && <p className="text-center max-w-[36rem] whitespace-pre-line">{signup.text.trim()}</p>}
 
-                    <NewsletterForm className="mt-10 w-full sm:w-auto" />
+                    <NewsletterForm className="mt-10 w-full sm:w-auto" buttonText={signup.buttonText || "SIGN UP"} />
                 </div>
             )}
 

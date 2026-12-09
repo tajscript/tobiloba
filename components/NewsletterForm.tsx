@@ -3,11 +3,28 @@
 import { useState } from "react";
 import { Honeypot, Turnstile, turnstileEnabled } from "@/components/SpamGuard";
 
+interface NewsletterFormProps {
+  className?: string;
+  firstNamePlaceholder?: string;
+  emailPlaceholder?: string;
+  buttonText?: string;
+  /** "center" for the footer; "left" lines the form up with the text on /newsletter. */
+  align?: "center" | "left";
+}
+
 /**
  * The newsletter sign-up form, used in the footer and on /newsletter.
- * Both fields are required; the first name lets the welcome email greet them by name.
+ * First name is optional: when given, the welcome email greets them by name.
+ * The wording comes from the admin (Site settings, and the Newsletter page).
  */
-export default function NewsletterForm({ className = "" }: { className?: string }) {
+export default function NewsletterForm({
+  className = "",
+  firstNamePlaceholder = "First Name (optional)",
+  emailPlaceholder = "Email Address",
+  buttonText = "SIGN UP",
+  align = "center",
+}: NewsletterFormProps) {
+  const left = align === "left";
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,11 +36,6 @@ export default function NewsletterForm({ className = "" }: { className?: string 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!firstName.trim()) {
-      setMessage("Please enter your first name");
-      return;
-    }
 
     if (!email) {
       setMessage("Please enter your email address");
@@ -70,32 +82,34 @@ export default function NewsletterForm({ className = "" }: { className?: string 
   };
 
   return (
-    <div className={`flex flex-col items-center ${className}`}>
-      <form onSubmit={handleSubmit} className="flex w-full flex-col items-stretch gap-5 sm:w-auto sm:flex-row sm:items-center">
+    <div className={`flex flex-col ${left ? "items-stretch" : "items-center"} ${className}`}>
+      <form
+        onSubmit={handleSubmit}
+        className={`flex w-full flex-col items-stretch gap-5 sm:flex-row sm:items-center ${left ? "" : "sm:w-auto"}`}
+      >
         <input
           type="text"
           name="firstName"
           autoComplete="given-name"
-          aria-label="First name"
-          placeholder="First Name"
-          required
+          aria-label="First name (optional)"
+          placeholder={firstNamePlaceholder}
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
           disabled={loading}
           maxLength={50}
-          className="w-full bg-white p-2 focus:outline-none disabled:opacity-50 sm:w-52"
+          className={`w-full bg-white p-2 focus:outline-none disabled:opacity-50 ${left ? "sm:min-w-0 sm:flex-1" : "sm:w-52"}`}
         />
         <input
           type="email"
           name="email"
           autoComplete="email"
           aria-label="Email address"
-          placeholder="Email Address"
+          placeholder={emailPlaceholder}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={loading}
-          className="w-full bg-white p-2 focus:outline-none disabled:opacity-50 sm:w-72"
+          className={`w-full bg-white p-2 focus:outline-none disabled:opacity-50 ${left ? "sm:min-w-0 sm:flex-[1.4]" : "sm:w-72"}`}
         />
         <Honeypot value={website} onChange={setWebsite} />
         <button
@@ -103,14 +117,14 @@ export default function NewsletterForm({ className = "" }: { className?: string 
           disabled={loading}
           className="py-2 px-4 bg-primary text-background uppercase cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? "SIGNING UP..." : "SIGN UP"}
+          {loading ? "SIGNING UP..." : buttonText}
         </button>
       </form>
 
-      <Turnstile action="newsletter" resetKey={turnstileKey} onToken={setToken} className="mt-6" />
+      <Turnstile action="newsletter" resetKey={turnstileKey} onToken={setToken} className={`mt-6 ${left ? "!justify-start" : ""}`} />
 
       {message && (
-        <p role="status" className={`mt-4 text-sm text-center ${succeeded ? "text-secondary" : "text-red-600"}`}>
+        <p role="status" className={`mt-4 text-sm ${left ? "text-left" : "text-center"} ${succeeded ? "text-secondary" : "text-red-600"}`}>
           {message}
         </p>
       )}

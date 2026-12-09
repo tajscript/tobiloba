@@ -7,9 +7,11 @@ import type { ContentKey } from "@/lib/types";
 export interface FieldDef {
   name: string;
   label: string;
-  type: "text" | "textarea" | "image" | "toggle";
+  type: "text" | "textarea" | "image" | "toggle" | "select";
   hint?: string;
   rows?: number;
+  /** Choices for a "select" field. */
+  options?: { value: string; label: string }[];
 }
 
 export interface PageSchema {
@@ -81,15 +83,42 @@ export const PAGE_SCHEMAS: Record<ContentKey, PageSchema> = {
   },
   newsletter: {
     title: "Newsletter page",
-    description: "The letter inviting people to subscribe. The sign-up form is added under it automatically.",
+    description: "The letter inviting people to subscribe, and the sign-up form under it.",
     viewHref: "/newsletter",
     sections: [
       {
+        title: "Top of the page",
+        fields: [
+          { name: "heading", label: "Heading", type: "text", hint: "The menu still says “Newsletter”." },
+          { name: "image", label: "Image", type: "image", hint: "Shown as a wide banner, cropped to 16:9." },
+          {
+            name: "imageFocus",
+            label: "Keep in view when cropped",
+            type: "select",
+            options: [
+              { value: "top", label: "Top of the image" },
+              { value: "center", label: "Middle of the image" },
+              { value: "bottom", label: "Bottom of the image" },
+            ],
+          },
+        ],
+      },
+      {
         title: "Letter",
         fields: [
-          { name: "image", label: "Image", type: "image", hint: "Shown beside the letter." },
           { name: "letter", label: "Letter", type: "textarea", rows: 14, hint: PARAGRAPH_HINT },
           { name: "signOff", label: "Sign-off", type: "textarea", rows: 2, hint: "Each line shows on its own line, e.g. “With love,” then “Tobi”." },
+        ],
+      },
+      {
+        title: "Sign-up",
+        description: "The sign-up form under the letter.",
+        fields: [
+          { name: "subscribeHeading", label: "Lead-in", type: "text" },
+          { name: "subscribeText", label: "Short description", type: "textarea", rows: 2, hint: "Optional. Leave empty to hide it." },
+          { name: "firstNamePlaceholder", label: "First name box text", type: "text" },
+          { name: "emailPlaceholder", label: "Email box text", type: "text" },
+          { name: "buttonText", label: "Button text", type: "text" },
         ],
       },
       seoSection,
@@ -140,6 +169,15 @@ export const PAGE_SCHEMAS: Record<ContentKey, PageSchema> = {
           { name: "showTiktok", label: "Show TikTok", type: "toggle" },
           { name: "contactEmail", label: "Email address", type: "text", hint: "The mail icon opens a new email to this address." },
           { name: "showEmail", label: "Show email", type: "toggle" },
+        ],
+      },
+      {
+        title: "Footer sign-up",
+        description: "The newsletter sign-up at the bottom of every page. The Newsletter page has its own wording, set on that page.",
+        fields: [
+          { name: "footerSignupHeading", label: "Heading", type: "text" },
+          { name: "footerSignupText", label: "Description", type: "textarea", rows: 3 },
+          { name: "footerSignupButton", label: "Button text", type: "text" },
         ],
       },
       {

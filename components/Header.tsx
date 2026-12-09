@@ -2,13 +2,24 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AlignLeft, X, ChevronDown } from 'lucide-react';
 import SocialLinks from '@/components/SocialLinks';
 import type { SocialLink } from '@/lib/types';
 import logoPng from "@/public/asset/logo.png"
 import Image from 'next/image';
 
+const PAINTINGS_PATHS = ['/narrative', '/portraits', '/studies'];
+
 export default function Header({ socials }: { socials: SocialLink[] }) {
+    // The current page's menu item gets a dusty pink underline.
+    const pathname = usePathname();
+    const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
+    const paintingsActive = PAINTINGS_PATHS.some(isActive);
+    const desktopLink = (href: string) =>
+        `duration-500 transition-all ease-in-out underline-offset-8 decoration-2 ${isActive(href) ? 'underline decoration-secondary' : 'hover:underline'}`;
+    const mobileLink = (href: string) => (isActive(href) ? 'underline underline-offset-8 decoration-2 decoration-secondary' : '');
+
     // State for mobile navigation
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -24,7 +35,6 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
         setMobileNavOpen(!mobileNavOpen);
         // Close paintings dropdown when toggling mobile nav
         setMobilePaintingsOpen(false);
-        console.log('Mobile nav toggled');
     };
 
     // Toggle painting dropdown on mobile
@@ -72,8 +82,8 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
 
             {/* Desktop Nav */}
             <nav className="hidden sm:flex items-center gap-10 mx-auto">
-                <Link href="/" className="duration-500 transition-all ease-in-out hover:underline">HOME</Link>
-                <Link href="/about" className="duration-500 transition-all ease-in-out hover:underline">ABOUT</Link>
+                <Link href="/" className={desktopLink('/')}>HOME</Link>
+                <Link href="/about" className={desktopLink('/about')}>ABOUT</Link>
 
                 {/* Desktop Paintings Dropdown */}
                 <div
@@ -82,7 +92,7 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
                     onMouseLeave={() => setPaintingsDropdownOpen(false)}
                     ref={paintingsDropdownRef}
                 >
-                    <div className="flex items-center gap-1">
+                    <div className={`flex items-center gap-1 underline-offset-8 decoration-2 ${paintingsActive ? 'underline decoration-secondary' : ''}`}>
                         PAINTINGS
                         <ChevronDown className="w-4 h-4" />
                     </div>
@@ -112,8 +122,9 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
                     )}
                 </div>
 
-                <Link href="/shop" className="duration-500 transition-all ease-in-out hover:underline">SHOP</Link>
-                <Link href="/contact" className="duration-500 transition-all ease-in-out hover:underline">CONTACT</Link>
+                <Link href="/shop" className={desktopLink('/shop')}>SHOP</Link>
+                <Link href="/newsletter" className={desktopLink('/newsletter')}>NEWSLETTER</Link>
+                <Link href="/contact" className={desktopLink('/contact')}>CONTACT</Link>
             </nav>
 
             {/* Mobile Nav */}
@@ -129,13 +140,13 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
                 </div>
 
                 <div className="flex flex-col gap-10 items-center pt-40">
-                    <Link href="/" onClick={handleLinkClick}>HOME</Link>
-                    <Link href="/about" onClick={handleLinkClick}>ABOUT</Link>
+                    <Link href="/" onClick={handleLinkClick} className={mobileLink('/')}>HOME</Link>
+                    <Link href="/about" onClick={handleLinkClick} className={mobileLink('/about')}>ABOUT</Link>
 
                     {/* Mobile Paintings Dropdown */}
                     <div className="flex flex-col items-center">
                         <div
-                            className="flex flex-row items-center cursor-pointer"
+                            className={`flex flex-row items-center cursor-pointer underline-offset-8 decoration-2 ${paintingsActive ? 'underline decoration-secondary' : ''}`}
                             onClick={toggleMobilePaintings}
                         >
                             PAINTINGS <ChevronDown className={`ml-1 transition-transform ${mobilePaintingsOpen ? 'rotate-180' : ''}`} />
@@ -150,7 +161,8 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
                         )}
                     </div>
 
-                    <Link href="/contact" onClick={handleLinkClick}>CONTACT</Link>
+                    <Link href="/newsletter" onClick={handleLinkClick} className={mobileLink('/newsletter')}>NEWSLETTER</Link>
+                    <Link href="/contact" onClick={handleLinkClick} className={mobileLink('/contact')}>CONTACT</Link>
                     <Link href="/shop" onClick={handleLinkClick} className="border border-secondary text-secondary px-8 py-1.5 rounded-full">SHOP</Link>
 
                     <SocialLinks links={socials} onClick={handleLinkClick} className="flex flex-row gap-5 mt-10" />

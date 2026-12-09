@@ -17,9 +17,8 @@ export function normalizeFirstName(name: unknown) {
  * subscriptions/{email}; the rules only allow creating that document, so a
  * repeat sign-up is refused by Firestore and reported as already subscribed.
  * New subscribers are also added to Resend and, if `notify`, emailed to Tobi.
- * The first name is saved on the Resend contact so the welcome email can greet
- * them by name. Subscribers from before names were asked for have none, and
- * their emails fall back to "Hi there".
+ * The first name is optional. When given, it is saved on the Resend contact so
+ * the welcome email can greet them by name; without one it says "Hi there".
  */
 export async function subscribe(email: string, source: 'newsletter' | 'contact form', notify = true, firstName = '') {
   const [saved, inResend] = await Promise.all([

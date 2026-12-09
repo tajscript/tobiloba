@@ -15,11 +15,8 @@ export async function POST(request: NextRequest) {
     if (blocked) return blocked;
 
     const email = normalizeEmail(body.email);
+    // Optional: existing subscribers have none, and the welcome email falls back to "Hi there".
     const firstName = normalizeFirstName(body.firstName);
-
-    if (!firstName) {
-      return NextResponse.json({ error: 'Please enter your first name' }, { status: 400 });
-    }
 
     if (!email) {
       return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });
