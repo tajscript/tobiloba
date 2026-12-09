@@ -1,15 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { normalizeEmail, subscribe } from '@/lib/subscribers';
+import { normalizeEmail, normalizeFirstName, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
   try {
-    const email = normalizeEmail((await request.json()).email);
+    const body = await request.json();
+    const email = normalizeEmail(body.email);
+    const firstName = normalizeFirstName(body.firstName);
+
+    if (!firstName) {
+      return NextResponse.json({ error: 'Please enter your first name' }, { status: 400 });
+    }
 
     if (!email) {
       return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });
     }
 
-    const { ok, alreadySubscribed } = await subscribe(email, 'newsletter');
+    const { ok, alreadySubscribed } = await subscribe(email, 'newsletter', true, firstName);
 
     if (!ok) {
       return NextResponse.json({ error: 'Failed to subscribe' }, { status: 500 });

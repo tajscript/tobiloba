@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { FileText, Home, Images, Mail, Palette, Settings } from "lucide-react";
+import { FileText, Home, Images, Mail, Newspaper, Palette, Settings } from "lucide-react";
 
 const SECTIONS = [
   { href: "/admin/pages/home", icon: Home, title: "Home page", text: "Hero image, introduction and featured work." },
   { href: "/admin/pages/about", icon: FileText, title: "About page", text: "Portrait, biography and closing note." },
+  { href: "/admin/pages/newsletter", icon: Newspaper, title: "Newsletter page", text: "Image, letter and sign-off." },
   { href: "/admin/artworks", icon: Palette, title: "Artworks", text: "Add art, set prices, mark pieces as sold." },
   { href: "/admin/pages/galleries", icon: Images, title: "Paintings pages", text: "Headings for the three paintings pages." },
   { href: "/admin/pages/settings", icon: Settings, title: "Site settings", text: "Enquiry button, social links, site title and sharing image." },

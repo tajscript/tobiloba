@@ -1,5 +1,5 @@
 // Shapes of the editable site content. Everything lives in Firestore:
-//   content/{home|about|galleries|settings}  – one document per editable page
+//   content/{home|about|newsletter|galleries|settings}  – one document per editable page
 //   artworks/{slug}                          – one document per artwork
 
 export interface ImageValue {
@@ -27,6 +27,16 @@ export interface AboutContent {
   image: ImageValue;
   bio: string;
   note: string;
+  metaTitle: string;
+  metaDescription: string;
+}
+
+export interface NewsletterContent {
+  image: ImageValue;
+  /** The letter. A blank line starts a new paragraph. */
+  letter: string;
+  /** e.g. "With love,\nTobi" – each line is shown on its own line. */
+  signOff: string;
   metaTitle: string;
   metaDescription: string;
 }
@@ -59,13 +69,14 @@ export interface SettingsContent {
 export interface ContentMap {
   home: HomeContent;
   about: AboutContent;
+  newsletter: NewsletterContent;
   galleries: GalleriesContent;
   settings: SettingsContent;
 }
 
 export type ContentKey = keyof ContentMap;
 
-export const CONTENT_KEYS: ContentKey[] = ["home", "about", "galleries", "settings"];
+export const CONTENT_KEYS: ContentKey[] = ["home", "about", "newsletter", "galleries", "settings"];
 
 export type ArtType = "ORIGINAL" | "PRINT";
 
@@ -168,6 +179,14 @@ export const DEFAULT_CONTENT: ContentMap = {
     note: "For inquiries about commissions or purchasing artwork, please use the Contact Form or send an email at tobitheartist@gmail.com",
     metaTitle: "",
     metaDescription: "",
+  },
+  newsletter: {
+    image: { url: "/asset/artwork-1.png", alt: "Reverie, a painting by Tobi Adetimehin", width: 423, height: 435 },
+    letter:
+      "A painting can begin with something as ordinary as a passing encounter, a conversation, a book or something I noticed on my way home. I often find the journey from these little observations to a finished painting just as interesting as the painting itself.\n\nThrough my newsletter, I'd love to share more of that journey with you. I'll be writing about life in the studio, my painting process, ideas I'm exploring and the things I encounter that inspire me, both within and outside the world of art.\n\nYou'll also be among the first to hear about new paintings, available work and upcoming exhibitions.\n\nWhether you're a fellow artist, a collector or simply someone who appreciates art and enjoys a little curiosity, I'd love to have you along. And, of course, you're always welcome to write back.",
+    signOff: "With love,\nTobi",
+    metaTitle: "Newsletter",
+    metaDescription: "Letters from Tobi's studio: her painting process, ideas she's exploring, and first news of new work and exhibitions.",
   },
   galleries: {
     narrativeTitle: "NARRATIVE PAINTINGS",

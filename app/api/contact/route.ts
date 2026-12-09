@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { saveContactName, sendEvent, sendNotificationEmail } from '@/lib/emailServices';
-import { normalizeEmail, subscribe } from '@/lib/subscribers';
+import { normalizeEmail, normalizeFirstName, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
   try {
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     // contact email already tells Tobi, so no separate sign-up email is sent.
     const subscriberEmail = normalizeEmail(email);
     if (receiveNewsletters === 'yes' && subscriberEmail) {
-      await subscribe(subscriberEmail, 'contact form', false);
+      await subscribe(subscriberEmail, 'contact form', false, normalizeFirstName(firstName));
     }
 
     return NextResponse.json({ 

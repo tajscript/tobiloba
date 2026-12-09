@@ -7,6 +7,7 @@ import { getContent } from "@/lib/content";
 const merriweather = Merriweather({
   subsets: ["latin"],
   weight: ["400", "700"],
+  style: ["normal", "italic"],
 });
 
 const montaga = Montaga({

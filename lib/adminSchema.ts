@@ -79,6 +79,22 @@ export const PAGE_SCHEMAS: Record<ContentKey, PageSchema> = {
       seoSection,
     ],
   },
+  newsletter: {
+    title: "Newsletter page",
+    description: "The letter inviting people to subscribe. The sign-up form is added under it automatically.",
+    viewHref: "/newsletter",
+    sections: [
+      {
+        title: "Letter",
+        fields: [
+          { name: "image", label: "Image", type: "image", hint: "Shown beside the letter." },
+          { name: "letter", label: "Letter", type: "textarea", rows: 14, hint: PARAGRAPH_HINT },
+          { name: "signOff", label: "Sign-off", type: "textarea", rows: 2, hint: "Each line shows on its own line, e.g. “With love,” then “Tobi”." },
+        ],
+      },
+      seoSection,
+    ],
+  },
   galleries: {
     title: "Paintings pages",
     description: "Headings for the three paintings pages. Which artworks appear on each is set on the artwork itself.",

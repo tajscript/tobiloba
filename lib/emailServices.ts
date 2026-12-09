@@ -40,6 +40,7 @@ export const sendNotificationEmail = async ({ type, data }: EmailData) => {
         subject = 'New Newsletter Subscription';
         htmlContent = `
           <h2>New Newsletter Subscription</h2>
+          ${data.firstName ? `<p><strong>First name:</strong> ${escapeHtml(data.firstName)}</p>` : ''}
           <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
           <p><strong>Subscribed at:</strong> ${new Date().toLocaleString()}</p>
         `;
@@ -112,10 +113,12 @@ export async function sendEvent(event: ResendEvent, email: string, payload: Reco
 
 /**
  * Saves a person's name on their Resend contact, creating the contact if needed.
- * Tobi's automations greet people with the contact's first name, so this must
- * run before the event is sent. Returns false if Resend refused it.
+ * Tobi's automations greet people with the contact's first name ("Hi there" when
+ * it's empty), so this must run before the event is sent. Blank names are left
+ * out rather than saved, so they never wipe a name Resend already has.
+ * Returns false if Resend refused it.
  */
-export async function saveContactName(email: string, firstName: string, lastName: string) {
+export async function saveContactName(email: string, firstName?: string, lastName?: string) {
   const request = (method: 'PATCH' | 'POST', url: string, body: object) =>
     fetch(url, {
       method,
@@ -125,7 +128,10 @@ export async function saveContactName(email: string, firstName: string, lastName
       },
       body: JSON.stringify(body),
     });
-  const name = { first_name: firstName.trim(), last_name: lastName.trim() };
+  const name: Record<string, string> = {};
+  if (firstName?.trim()) name.first_name = firstName.trim();
+  if (lastName?.trim()) name.last_name = lastName.trim();
+  if (Object.keys(name).length === 0) return true;
 
   try {
     let response = await request('PATCH', `https://api.resend.com/contacts/${encodeURIComponent(email)}`, name);
