@@ -185,7 +185,7 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
             </div>
 
             <Honeypot value={website} onChange={setWebsite} />
-            <Turnstile action="contact" resetKey={turnstileKey} onToken={setToken} />
+            <Turnstile action="contact" resetKey={turnstileKey} onToken={setToken} className="pt-4" />
 
             <div className="w-full flex justify-center">
               <button

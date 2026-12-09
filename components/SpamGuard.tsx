@@ -59,7 +59,17 @@ export const turnstileEnabled = Boolean(SITE_KEY);
  * checkbox only when Cloudflare isn't sure. Hands the token to `onToken`
  * ("" when it expires). Change `resetKey` after each submit: tokens work once.
  */
-export function Turnstile({ onToken, resetKey, action }: { onToken: (token: string) => void; resetKey: number; action: string }) {
+export function Turnstile({
+  onToken,
+  resetKey,
+  action,
+  className = "",
+}: {
+  onToken: (token: string) => void;
+  resetKey: number;
+  action: string;
+  className?: string;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   callback.current = onToken;
@@ -91,5 +101,5 @@ export function Turnstile({ onToken, resetKey, action }: { onToken: (token: stri
   }, [resetKey, action]);
 
   if (!SITE_KEY) return null;
-  return <div ref={container} className="flex justify-center empty:hidden" />;
+  return <div ref={container} className={`flex justify-center empty:hidden ${className}`} />;
 }

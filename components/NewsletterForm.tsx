@@ -107,7 +107,7 @@ export default function NewsletterForm({ className = "" }: { className?: string 
         </button>
       </form>
 
-      <Turnstile action="newsletter" resetKey={turnstileKey} onToken={setToken} />
+      <Turnstile action="newsletter" resetKey={turnstileKey} onToken={setToken} className="mt-6" />
 
       {message && (
         <p role="status" className={`mt-4 text-sm text-center ${succeeded ? "text-secondary" : "text-red-600"}`}>
