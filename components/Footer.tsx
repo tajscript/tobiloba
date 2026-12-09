@@ -22,7 +22,7 @@ export default function Footer({ socials, signup }: { socials: SocialLink[]; sig
                     {signup.heading.trim() && <h3 className="text-2xl font-semibold mb-5">{signup.heading}</h3>}
                     {signup.text.trim() && <p className="text-center max-w-[36rem] whitespace-pre-line">{signup.text.trim()}</p>}
 
-                    <NewsletterForm className="mt-10 w-full sm:w-auto" buttonText={signup.buttonText || "SIGN UP"} />
+                    <NewsletterForm className="mt-10 w-full sm:w-auto" buttonText={signup.buttonText || "SUBSCRIBE"} />
                 </div>
             )}
 

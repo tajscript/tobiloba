@@ -21,7 +21,7 @@ export default function NewsletterForm({
   className = "",
   firstNamePlaceholder = "First Name (optional)",
   emailPlaceholder = "Email Address",
-  buttonText = "SIGN UP",
+  buttonText = "SUBSCRIBE",
   align = "center",
 }: NewsletterFormProps) {
   const left = align === "left";
@@ -117,7 +117,7 @@ export default function NewsletterForm({
           disabled={loading}
           className="py-2 px-4 bg-primary text-background uppercase cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? "SIGNING UP..." : buttonText}
+          {loading ? "SUBSCRIBING..." : buttonText}
         </button>
       </form>
 

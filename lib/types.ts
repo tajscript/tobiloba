@@ -208,7 +208,7 @@ export const DEFAULT_CONTENT: ContentMap = {
     subscribeText: "",
     firstNamePlaceholder: "First Name (optional)",
     emailPlaceholder: "Email Address",
-    buttonText: "SIGN UP",
+    buttonText: "SUBSCRIBE",
     metaTitle: "Newsletter",
     metaDescription: "Letters from Tobi's studio: her painting process, ideas she's exploring, and first news of new work and exhibitions.",
   },
@@ -234,7 +234,7 @@ export const DEFAULT_CONTENT: ContentMap = {
     footerSignupHeading: "SUBSCRIBE",
     footerSignupText:
       "Sign up with your email to get exclusive access to new artwork, sales, media content, upcoming shows and other updates.",
-    footerSignupButton: "SIGN UP",
+    footerSignupButton: "SUBSCRIBE",
   },
 };
 
