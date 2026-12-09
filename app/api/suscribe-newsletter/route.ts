@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardForm } from '@/lib/formGuard';
 import { normalizeEmail, normalizeFirstName, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
+    // Spam checks come first: anything rejected here never reaches Firestore or Resend.
+    const blocked = await guardForm(request, body, 'newsletter', {
+      success: true,
+      alreadySubscribed: false,
+      message: 'Successfully subscribed!',
+    });
+    if (blocked) return blocked;
+
     const email = normalizeEmail(body.email);
     const firstName = normalizeFirstName(body.firstName);
 

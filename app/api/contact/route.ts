@@ -2,11 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { saveContactName, sendEvent, sendNotificationEmail } from '@/lib/emailServices';
+import { guardForm } from '@/lib/formGuard';
 import { normalizeEmail, normalizeFirstName, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
   try {
-    const { firstName, lastName, email, message, receiveNewsletters } = await request.json();
+    const body = await request.json();
+
+    // Spam checks come first: anything rejected here never reaches Firestore or Resend.
+    const blocked = await guardForm(request, body, 'contact', {
+      success: true,
+      message: 'Message sent successfully!',
+      id: null,
+    });
+    if (blocked) return blocked;
+
+    const { firstName, lastName, email, message, receiveNewsletters } = body;
 
     if (!firstName || !lastName || !email || !message) {
       return NextResponse.json({ error: 'All fields are required' }, { status: 400 });

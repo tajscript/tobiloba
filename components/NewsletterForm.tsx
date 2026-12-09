@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Honeypot, Turnstile, turnstileEnabled } from "@/components/SpamGuard";
 
 /**
  * The newsletter sign-up form, used in the footer and on /newsletter.
@@ -12,6 +13,9 @@ export default function NewsletterForm({ className = "" }: { className?: string 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [succeeded, setSucceeded] = useState(false);
+  const [website, setWebsite] = useState(""); // honeypot
+  const [token, setToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +30,11 @@ export default function NewsletterForm({ className = "" }: { className?: string 
       return;
     }
 
+    if (turnstileEnabled && !token) {
+      setMessage("Just a moment, still checking you're not a bot. Please try again in a few seconds.");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
     setSucceeded(false);
@@ -34,7 +43,7 @@ export default function NewsletterForm({ className = "" }: { className?: string 
       const response = await fetch("/api/suscribe-newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, firstName }),
+        body: JSON.stringify({ email, firstName, website, turnstileToken: token }),
       });
 
       const data = await response.json();
@@ -55,6 +64,8 @@ export default function NewsletterForm({ className = "" }: { className?: string 
       setMessage("An error occurred. Please try again.");
     } finally {
       setLoading(false);
+      // Each token works once, so get a fresh one for the next attempt.
+      setTurnstileKey((key) => key + 1);
     }
   };
 
@@ -86,6 +97,7 @@ export default function NewsletterForm({ className = "" }: { className?: string 
           disabled={loading}
           className="w-full bg-white p-2 focus:outline-none disabled:opacity-50 sm:w-72"
         />
+        <Honeypot value={website} onChange={setWebsite} />
         <button
           type="submit"
           disabled={loading}
@@ -94,6 +106,8 @@ export default function NewsletterForm({ className = "" }: { className?: string 
           {loading ? "SIGNING UP..." : "SIGN UP"}
         </button>
       </form>
+
+      <Turnstile action="newsletter" resetKey={turnstileKey} onToken={setToken} />
 
       {message && (
         <p role="status" className={`mt-4 text-sm text-center ${succeeded ? "text-secondary" : "text-red-600"}`}>

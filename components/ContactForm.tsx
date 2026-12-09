@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import SocialLinks from "@/components/SocialLinks";
+import { Honeypot, Turnstile, turnstileEnabled } from "@/components/SpamGuard";
 import type { SocialLink } from "@/lib/types";
 
 interface FormData {
@@ -23,6 +24,9 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
 
   const [loading, setLoading] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot
+  const [token, setToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -38,6 +42,11 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
       return;
     }
 
+    if (turnstileEnabled && !token) {
+      setSubmitMessage("Just a moment, still checking you're not a bot. Please try again in a few seconds.");
+      return;
+    }
+
     setLoading(true);
     setSubmitMessage("");
 
@@ -47,7 +56,7 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website, turnstileToken: token }),
       });
 
       const data = await response.json();
@@ -68,6 +77,8 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
       setSubmitMessage("An error occurred. Please try again.");
     } finally {
       setLoading(false);
+      // Each token works once, so get a fresh one for the next attempt.
+      setTurnstileKey((key) => key + 1);
     }
   };
 
@@ -172,6 +183,9 @@ const ContactForm = ({ socials }: { socials: SocialLink[] }) => {
                 </label>
               </div>
             </div>
+
+            <Honeypot value={website} onChange={setWebsite} />
+            <Turnstile action="contact" resetKey={turnstileKey} onToken={setToken} />
 
             <div className="w-full flex justify-center">
               <button

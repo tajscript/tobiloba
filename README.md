@@ -39,7 +39,21 @@ npm run dev
 ```
 
 Environment variables: `RESEND_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
-`CLOUDINARY_API_SECRET`, and optionally `EMAIL_FROM` and `EMAIL_TO` for the form notification emails.
+`CLOUDINARY_API_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, and optionally `EMAIL_FROM`
+and `EMAIL_TO` for the form notification emails.
+
+## Spam protection
+
+The contact and newsletter forms are protected in `lib/formGuard.ts` (server) and `components/SpamGuard.tsx` (forms).
+Before anything is saved or emailed, each submission must pass:
+
+1. A rate limit of 5 submissions per 10 minutes per IP address, per form. It is kept in memory, so it is per server
+   instance and resets on deploy.
+2. A honeypot: a hidden "website" field. If it is filled in, the submission is dropped but the visitor is told it
+   worked, so bots don't learn.
+3. Cloudflare Turnstile (managed mode, invisible for most visitors). Create a widget at dash.cloudflare.com →
+   Turnstile and set its site key and secret key as the two env vars above. If the secret key is missing, this check
+   is skipped and a warning is logged.
 
 ## Form emails
 
