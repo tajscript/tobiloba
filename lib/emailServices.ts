@@ -110,6 +110,39 @@ export async function sendEvent(event: ResendEvent, email: string, payload: Reco
   }
 }
 
+/**
+ * Saves a person's name on their Resend contact, creating the contact if needed.
+ * Tobi's automations greet people with the contact's first name, so this must
+ * run before the event is sent. Returns false if Resend refused it.
+ */
+export async function saveContactName(email: string, firstName: string, lastName: string) {
+  const request = (method: 'PATCH' | 'POST', url: string, body: object) =>
+    fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  const name = { first_name: firstName.trim(), last_name: lastName.trim() };
+
+  try {
+    let response = await request('PATCH', `https://api.resend.com/contacts/${encodeURIComponent(email)}`, name);
+    if (response.status === 404) {
+      response = await request('POST', 'https://api.resend.com/contacts', { email, ...name });
+    }
+    if (!response.ok) {
+      console.error('Resend contact name error:', response.status, await response.text());
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Resend contact name error:', error);
+    return false;
+  }
+}
+
 // Newsletter subscribers are also kept as contacts in a Resend audience so
 // newsletters can be sent from Resend (Broadcasts), which adds the unsubscribe
 // link. Uses RESEND_AUDIENCE_ID if set, otherwise the account's first audience.

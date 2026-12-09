@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { sendEvent, sendNotificationEmail } from '@/lib/emailServices';
+import { saveContactName, sendEvent, sendNotificationEmail } from '@/lib/emailServices';
 import { normalizeEmail, subscribe } from '@/lib/subscribers';
 
 export async function POST(request: NextRequest) {
@@ -45,6 +45,8 @@ export async function POST(request: NextRequest) {
     // Starts Tobi's Resend automation for enquiries (e.g. a "thanks, I'll be in touch" reply).
     const enquirerEmail = normalizeEmail(email);
     if (enquirerEmail) {
+      // The automation's "Hi {first_name}" reads the contact's name, so save it first.
+      await saveContactName(enquirerEmail, String(firstName), String(lastName));
       await sendEvent('enquiry.submitted', enquirerEmail, {
         firstName,
         lastName,
