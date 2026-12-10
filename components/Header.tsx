@@ -75,7 +75,7 @@ export default function Header({ socials }: { socials: SocialLink[] }) {
                     <AlignLeft />
                 </button>
 
-                <Link href="/" className="w-32">
+                <Link href="/" className="w-32 sm:pt-3">
                     <Image src={logoPng} alt=""></Image>
                 </Link>
             </div>
